@@ -1,7 +1,7 @@
 ---
 name: orchestrate-with-herdr
-description: Coordinate delegated technical work from the current lead session in Herdr TUI, herdr-core (hc), or Herdr Desktop. Use when the user assigns orchestration and acceptance to the lead and implementation, investigation, or independent review to other agents.
-compatibility: Requires a Herdr-managed lead session, the CLI for its frontend (herdr for TUI, hc for Core, plus herdr-app for Desktop layout), and the worker clients and models selected for the assignment. Native GitHub stack delivery also requires same-repository branches and the gh stack extension for the CLI workflow.
+description: Coordinate delegated technical work through Herdr Core (hc) from the current lead session. Use when the user assigns orchestration and acceptance to the lead and implementation, investigation, or independent review to other agents.
+compatibility: Requires Herdr Core (hc) and the selected worker clients and models. Desktop layout control uses herdr-app. Native GitHub stack delivery requires same-repository branches and the gh stack extension for the CLI workflow.
 ---
 
 # Orchestrate with Herdr
@@ -10,7 +10,7 @@ Act as the lead from the current session. Own the diagnosis, division of work, i
 
 ## Agree on tools for this task
 
-Before starting a worker or sending it material, establish who will implement and how the result will be reviewed. Use the user's choices for **this assignment**. If the implementation client or model is open, ask in one short question, for example, “这次实现用哪个客户端和模型？审阅走已有的 PR review，还是另开审阅会话？” Ask only about roles the task needs and choices still open. A previous task's client, an installed default, or a reviewer already running in a pane does not settle who should implement this task.
+Before starting a worker or sending it material, establish who will implement and how the result will be reviewed. Use the user's choices for **this assignment**. If the implementation client or model is open, ask in one short question, for example, “这次实现用哪个客户端和模型？审阅走已有的 PR review，还是另开审阅会话？” Ask only about roles the task needs and choices still open. A previous task's client, an installed default, or a reviewer already running in a terminal does not settle who should implement this task.
 
 If the user specifies OpenCode with a particular Flash tier and says the PR service handles review, proceed on that basis. If they leave the choice to the lead, choose and state the route. If they say “same division of work,” recover the agreement they refer to. While awaiting an unresolved choice, inspect the project and its acceptance criteria. Establish whether delivery ends at a local result, an open PR, or an authorized merge. Preserve the agreed roles, endpoint, and fallback in a private handoff outside the public repository. Follow project instructions for issues, tests, commit identity, and publication language.
 
@@ -24,26 +24,23 @@ Tell each implementer where its responsibility ends. When review belongs to the 
 
 Start a fresh implementation session for each independent assignment, including work that follows a design review. Give the implementer the accepted design and source locations. Keep the design reviewer independent. If the agreed reviewer is the online PR service, dispatch the implementation and follow the review on the PR.
 
-## Run the assignment in Herdr
+## Dispatch through Herdr Core
 
-Use the frontend the user identifies for this assignment. If they say hc, Core, or Desktop, use the [Core and Desktop guide](references/herdr-core.md), even when the tool shell inherits TUI markers. For Herdr TUI, follow the [workspace, tab, and pane guide](references/herdr-layout.md). With a shared execution server, inherited environment values and UI focus alone cannot identify the user's frontend or workspace. Reuse an established task binding. If the frontend or destination remains ambiguous and affects dispatch, ask only for the missing choice.
+Run `hc --skill` for current Core usage. For Desktop layout, run `herdr-app --skill`.
 
-1. Check the selected service is reachable. Diagnose access errors separately from a missing service. Preserve the agreed route while advancing independent work.
-2. Place the worker using the selected guide. Keep its returned ID, checkout and assignment together and preserve the user's focus.
-3. Before sending materials, check the displayed client, provider and model against the assignment. For a requested DeepSeek via OpenCode Go, start ordinary interactive OpenCode and verify `opencode-go` and the requested tier/version. For AGY, use the installed model list and select the agreed model. Inspect a failed lookup for network or authentication errors. A startup failure calls for diagnosing the interactive client; switching to batch mode changes the agreement.
-4. Start from a ready worker. For a single assignment use the selected CLI's send-and-wait operation; for parallel dispatch confirm that each worker started its assignment, then track it while advancing independent work. A wait observes lifecycle state. Read the output and match it to the assignment and revision before treating it as complete. On timeout or a stalled prompt, inspect the live pane before resending. On TUI use `visible` while working and `recent-unwrapped` for settled output. If scrollback is incomplete, retrieve the final response or ask the worker to save it privately.
-5. On a trust, login, or permission prompt, inspect the requested action and target. Proceed within existing authorization. Route a new trust or permission decision to its owner. If a required reviewer is blocked, identify what actually ran and hold the dependent release. Keep substantive fixes with the implementer.
+Verify the target machine and checkout. Keep each returned terminal address with its assignment. In Desktop, preserve focus and place background workers in their own tabs in the confirmed space. Split beside the lead only on request.
 
-TUI commands (replace placeholders with verified values):
+Before sending materials, verify the interactive client's displayed provider and model. For DeepSeek via OpenCode Go, verify `opencode-go` and the requested tier/version. For AGY, use the installed model list and select the agreed model. Diagnose startup, network and authentication failures while preserving the agreed route. Inspect trust and permission prompts and route new decisions to their owner. Hold any release that depends on a blocked reviewer.
 
-```text
-herdr pane layout --pane <lead-pane-id>
-herdr tab create --workspace <lead-workspace-id> --label <task-label> --cwd <checkout> --no-focus
-herdr agent start <worker> --kind <selected-client> --pane <returned-pane-id>
-herdr agent read <worker> --source visible
-herdr agent prompt <worker> "<assignment>" --wait --timeout <milliseconds>
-herdr agent read <worker> --source recent-unwrapped --lines <count>
-```
+Include a return instruction in **every assignment and follow-up**. Give the worker the actual reply command targeting this lead from the worker's machine. Require a report when finished, blocked or awaiting a decision. Ask for the assignment, revision, result and checks or the specific blocker. If no return route is available, collect the result directly. Confirm the work started.
+
+## Keep the lead responsible for the next action
+
+Advance independent work while workers run. When only dependencies remain, **stay in a bounded wait or verify a wake-up before yielding**. A progress update or an expected callback alone leaves the task unattended.
+
+- For active workers, use bounded waits. On timeout or missing reports, inspect progress before retrying. Resend only after confirming the assignment was missed. If a worker is idle, collect its output or give it the next concrete instruction. Never wait for an idle worker to notice a change elsewhere.
+- For asynchronous work, especially pending CI or PR review, use the lead client's one-shot timer when available. Actually schedule it and verify the returned handle or active status before announcing it. Include what to inspect, the expected revision and what to do next. If scheduling fails or is unavailable, stay engaged with a bounded wait on the active job or service watcher.
+- On each report, timer or timeout, reconcile all outstanding assignments against current evidence. A worker's completed status check can still leave review pending. Keep or re-arm a check for remaining work, avoid duplicate timers and retire obsolete ones. Ignore stale callbacks for superseded revisions. Continue through acceptance and authorized delivery unless the user pauses or a concrete blocker needs their input.
 
 ## Accept the work and carry it forward
 
@@ -71,10 +68,12 @@ Use GitHub's native stack for dependent PRs. The bottom PR targets the trunk and
 
 ### Resume ongoing work
 
-Before reassigning a checkout, verify the previous worker has stopped at the execution service. A closed pane can leave a writer running. For a correction to the same assignment, reuse its session when useful. Give unrelated work and independent opinions fresh context.
+Verify the current occupant before resuming or reclaiming a terminal. Reclaim only your own finished workers after preserving their results and uncommitted work. Defer cleanup while the user is viewing the terminal and suspend automated input on takeover.
 
-At task start, keep one private handoff for the assignment in the host's discoverable task record. If there is none, use `~/.local/state/herdr-handoffs/` on Unix or `%LOCALAPPDATA%/herdr-handoffs/` on Windows. Name the file after the persistent lead thread ID. If unavailable, use the verified TUI session and workspace-qualified pane ID, or the Core machine and lead terminal address when known, with path-unsafe characters escaped. If neither ID is available, use a unique task filename in the same private location. Record the task goal and checkout in the file to distinguish assignments sharing a terminal. Mark it complete at delivery; start a fresh record for a new assignment.
+Before reassigning a checkout, verify the previous worker has stopped at the execution service. Closing a terminal can leave a detached writer running. For a correction to the same assignment, reuse its session when useful. Give unrelated work and independent opinions fresh context.
 
-Update the handoff immediately when authorization, the stop condition, ownership, revision, required checks, or the next action changes. Replace superseded state in place. Keep the selected frontend, confirmed destination (including the Desktop space ID when applicable), affected worker's pane or terminal address and separate job ID if applicable. Bind each verdict to its revision. For example: “A approved; HEAD B awaits review and CI. Merge B only when both pass under the current authorization.” Link to long reports. Omit transcripts, credentials, and routine polls.
+At task start, keep one private handoff for the assignment in the host's discoverable task record. If there is none, use `~/.local/state/herdr-handoffs/` on Unix or `%LOCALAPPDATA%/herdr-handoffs/` on Windows. Name the file after the persistent lead thread ID. If unavailable, use the Core machine and lead terminal address when known, with path-unsafe characters escaped. If neither ID is available, use a unique task filename in the same private location. Record the task goal and checkout in the file to distinguish assignments sharing a terminal. Mark it complete at delivery; start a fresh record for a new assignment.
 
-After compaction, reopen the record and match its goal and checkout to the current task. Reconcile the latest user direction, live workers, HEAD, CI and review results. If the record is missing, ambiguous or stale, reconstruct what can be verified; confirm any unresolved permission before the dependent action. Take the next authorized action in the same turn. Reconcile owned panes as each assignment ends and verify the final layout before signing off.
+Update the handoff immediately when authorization, the stop condition, ownership, revision, required checks, or the next action changes. Replace superseded state in place. Keep the confirmed machine, lead and worker addresses, any Desktop space and job IDs, and the next check with its timer handle or active wait. Bind each verdict to its revision. For example: “A approved; HEAD B awaits review and CI. Merge B only when both pass under the current authorization.” Link to long reports. Omit transcripts, credentials, and routine polls.
+
+After compaction, reopen the record and match its goal and checkout to the current task. Reconcile the latest user direction, live workers, HEAD, CI and review results. If the record is missing, ambiguous or stale, reconstruct what can be verified; confirm any unresolved permission before the dependent action. Check whether the recorded timer or wait is still active. Restore missing checks for pending work and take the next authorized action in the same turn. Reconcile owned terminals as each assignment ends and verify the final layout before signing off.
