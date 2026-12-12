@@ -1,6 +1,6 @@
 ---
 name: orchestrate-with-herdr
-description: Coordinate delegated technical work through Herdr Core (hc) from the current lead session. Use when the user assigns orchestration and acceptance to the lead and implementation, investigation, or independent review to other agents.
+description: Coordinate delegated technical work through Herdr Core (hc) from the current lead session. Use when the user assigns orchestration and acceptance to the lead and implementation, investigation, architectural advice, or independent review to other agents.
 compatibility: Requires Herdr Core (hc) and the selected worker clients and models. Desktop layout control uses herdr-app. Native GitHub stack delivery requires same-repository branches and the gh stack extension for the CLI workflow.
 ---
 
@@ -20,9 +20,24 @@ Identify the user-visible outcome, what the user authorized for this phase, and 
 
 Split work at boundaries that can be accepted independently. Parallelize independent investigations or changes with separate ownership. Sequence work that depends on an unsettled interface. If two workers need to edit overlapping files, serialize them or use separate worktrees and assign integration to the lead.
 
-Tell each implementer where its responsibility ends. When review belongs to the PR service, say so in the brief and leave review dispatch to the lead. Give each worker the artifact or baseline, working directory, scope, relevant source locations, and acceptance case. Include the required checks and what to return. For example: “In this checkout, reproduce the interrupted install. A retry should complete and the existing plugin should still load. Return the changed revision, reproduction result, and checks run.” For an independent reviewer, give the goal, constraints, sources, and exact revision. Provide read access to the baseline, changed implementation, callers and relevant issue or PR history. Keep write credentials with the publisher. Use the agreed cross-model pairing. When the choice is delegated, prefer a different model for independent review. Let the reviewer form a judgment before seeing the implementer's diagnosis or another reviewer's conclusions.
+Give every worker the goal, scope, working directory, baseline, acceptance case and expected report. Point to useful starting places and let workers follow evidence throughout the project within their authorized read access. Include access to the original request, full repository and Git history, design decisions, user feedback, online issues, PRs and review discussions where available. Distinguish facts, agreed constraints and the lead's interpretation. Let workers question the brief and decide which sources matter. Keep write access scoped to the assignment and publishing credentials with the publisher.
 
-Start a fresh implementation session for each independent assignment, including work that follows a design review. Give the implementer the accepted design and source locations. Keep the design reviewer independent. If the agreed reviewer is the online PR service, dispatch the implementation and follow the review on the PR.
+Tell implementers where their responsibility ends and which checks to run. If the PR service owns review, say so in the brief and follow the review on the PR as lead. Give independent reviewers the exact revision and ask them to reach their own conclusions from the evidence. Use the agreed cross-model pairing. When the choice is delegated, prefer a different model for independent review.
+
+Start a fresh implementation session for each independent assignment. After a design decision, give the implementer the accepted direction and its rationale. Keep independent advisors and reviewers separate from implementation.
+
+## When to consult an architect
+
+Skip architectural consultation by default, including for routine fixes and extensions of established patterns. Unless the user requests it, consult an architect only when you can name a consequential decision that an outside perspective could realistically change and the likely benefit justifies the investigation.
+
+- **During design**, ask while alternatives are still open. Consider decisions that are costly to reverse, such as where a responsibility belongs, which persistence model to adopt or what a public contract should promise.
+- **During implementation or after completion**, revisit the whole feature when new evidence challenges the design. For example, a small change may have spread across several modules and accumulated compatibility layers through successive fixes. Ask which constraints still justify that complexity and what could be removed.
+
+Decide separately at each opportunity. Consulting during design creates no obligation to consult again. A new PR, another review round or completion alone never triggers consultation. Reopen the same question only when new evidence could change the answer.
+
+Use a fresh, read-only session for an independent opinion, including a retrospective. Give the architect the original goal, alternatives, reasoning and access to the project history, including prior disagreements. Invite them to challenge the problem framing and compare the current approach with credible alternatives. Ask for evidence, tradeoffs and a recommendation. Keeping the current design is a valid outcome.
+
+The lead decides which advice to adopt within the agreed scope. Architectural advice carries no veto, creates no automatic work and adds no approval step. Keep routine correctness checks and required PR review in their existing workflow.
 
 ## Dispatch through Herdr Core
 
