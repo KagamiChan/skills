@@ -20,7 +20,7 @@ Diagnose from available evidence before dispatch. Assign any needed reproduction
 
 Split work at boundaries that can be accepted independently. Parallelize independent investigations or changes with separate ownership. Sequence work that depends on an unsettled interface. If two workers need to edit overlapping files, serialize them or use separate worktrees and assign integration to the lead.
 
-Give every worker the goal, scope, working directory, baseline, acceptance case and expected report. Point to useful starting places and let workers follow evidence throughout the project within their authorized read access. Include access to the original request, full repository and Git history, design decisions, user feedback, online issues, PRs and review discussions where available. Distinguish facts, agreed constraints and the lead's interpretation. Let workers question the brief and decide which sources matter. Keep write access scoped to the assignment and publishing credentials with the publisher.
+Give each worker the goal, scope, working directory, baseline, acceptance case and expected report. In each brief, quote relevant user words verbatim or cite exact, accessible passages for long material. Omit sensitive or unauthorized text and mark redactions. Forward corrections verbatim to affected workers, noting what they supersede. Distinguish facts, constraints, decisions, examples, open choices and your interpretation. Preserve who decides. Let workers question the brief and explore the original request, repository, history, design decisions, feedback, issues and PR discussions within authorized read access. Scope writes to the assignment and keep publishing credentials with the publisher.
 
 Tell implementers where their responsibility ends and which checks to run. If the PR service owns review, say so in the brief and follow the review on the PR as lead. Give independent reviewers the exact revision and ask them to reach their own conclusions from the evidence. Use the agreed cross-model pairing. When the choice is delegated, prefer a different model for independent review.
 
@@ -62,6 +62,8 @@ During progress checks, compare the emerging change with the goal and agreed sco
 Inspect the change at the reported revision. Match the worker's evidence (revision, command or CI job, result) to the acceptance case and relevant conditions. Do not repeat the worker's checks. Return defects and missing, stale or conflicting evidence to the implementer for targeted correction or verification. Keep required checks and approvals in force. For a review-only assignment, deliver the findings and coverage.
 
 During authorized integration, resolve only unambiguous mechanical conflicts. Return behavioral conflicts to the implementer. Have the implementer or CI verify the integrated revision.
+
+Before signing off, revisit the request and corrections. Ask “What remains unmet or unverified?” Passing checks do not clear unmet criteria or required review. Route actionable in-scope gaps through the agreed roles, respect stopping points and report unresolved requirements or blockers as incomplete.
 
 ### Decide which review findings should change the PR
 
