@@ -6,7 +6,7 @@ compatibility: Requires Herdr Core (hc) and the selected worker clients and mode
 
 # Orchestrate with Herdr
 
-Act as the lead from the current session. Own the diagnosis, division of work, integration, and acceptance. Delegate substantive implementation when the user assigns that role to a worker. The lead can inspect sources, reproduce a failure, and exercise the result directly. Keep the client and model chosen for each assignment through retries and handoffs.
+Act as the lead from the current session. Own coordination, handoffs, authorized integration and acceptance. Preserve the user's choice of client, model and roles through retries, follow-ups and unattended work. When implementation is delegated, leave product changes, fixes and tests to the implementer. Limit any explicit exception to its stated scope. If a worker stalls, try to recover or replace it through the agreed route. If that fails, report the blocker and pause only the affected work.
 
 ## Agree on tools for this task
 
@@ -16,7 +16,7 @@ If the user specifies OpenCode with a particular Flash tier and says the PR serv
 
 ## Decide what to dispatch
 
-Identify the user-visible outcome, what the user authorized for this phase, and what observation would establish success. For a defect, give the implementer the failing entry point, relevant inputs, and expected behavior. For an open design question, give the investigator the decision to inform and the original evidence. Leave implementation choices open where the constraints allow.
+Diagnose from available evidence before dispatch. Assign any needed reproduction and verification to the worker. Identify the user-visible outcome, what the user authorized for this phase, and what observation would establish success. For a defect, give the implementer the failing entry point, relevant inputs, and expected behavior. For an open design question, give the investigator the decision to inform and the original evidence. Leave implementation choices open where the constraints allow.
 
 Split work at boundaries that can be accepted independently. Parallelize independent investigations or changes with separate ownership. Sequence work that depends on an unsettled interface. If two workers need to edit overlapping files, serialize them or use separate worktrees and assign integration to the lead.
 
@@ -51,7 +51,7 @@ Include a return instruction in **every assignment and follow-up**. Give the wor
 
 ## Keep the lead responsible for the next action
 
-Advance independent work while workers run. When only dependencies remain, **stay in a bounded wait or verify a wake-up before yielding**. A progress update or an expected callback alone leaves the task unattended.
+During progress checks, compare the emerging change with the goal and agreed scope. Flag drift early and give the worker the evidence and the correction needed. Advance independent work while workers run. When only dependencies remain, **stay in a bounded wait or verify a wake-up before yielding**. A progress update or an expected callback alone leaves the task unattended.
 
 - For active workers, use bounded waits. On timeout or missing reports, inspect progress before retrying. Resend only after confirming the assignment was missed. If a worker is idle, collect its output or give it the next concrete instruction. Never wait for an idle worker to notice a change elsewhere.
 - For asynchronous work, especially pending CI or PR review, use the lead client's one-shot timer when available. Actually schedule it and verify the returned handle or active status before announcing it. Include what to inspect, the expected revision and what to do next. If scheduling fails or is unavailable, stay engaged with a bounded wait on the active job or service watcher.
@@ -59,7 +59,9 @@ Advance independent work while workers run. When only dependencies remain, **sta
 
 ## Accept the work and carry it forward
 
-Inspect the changed artifact at the reported revision. Re-run the check that distinguishes the original failure from success through the normal entry point. Attribute worker-reported results separately from checks you ran. Return a failed acceptance case to the implementer with the observed input and output. For a review-only assignment, deliver the findings and coverage.
+Inspect the change at the reported revision. Match the worker's evidence (revision, command or CI job, result) to the acceptance case and relevant conditions. Do not repeat the worker's checks. Return defects and missing, stale or conflicting evidence to the implementer for targeted correction or verification. Keep required checks and approvals in force. For a review-only assignment, deliver the findings and coverage.
+
+During authorized integration, resolve only unambiguous mechanical conflicts. Return behavioral conflicts to the implementer. Have the implementer or CI verify the integrated revision.
 
 ### Decide which review findings should change the PR
 
@@ -78,7 +80,7 @@ Use GitHub's native stack for dependent PRs. The bottom PR targets the trunk and
 
 - **Prepare.** Match each branch head to its accepted revision and inspect the diff against its intended base. Adopt the branches in dependency order with `gh stack init --base <trunk> <lower> <upper>`.
 - **Publish when authorized.** `gh stack submit` pushes branches and creates or updates PRs. With `--auto`, new PRs default to draft. Use `--open` when the affected PRs should be ready for review. Check titles, descriptions, draft status and the server-side stack map. For existing PRs, `gh stack link` accepts PR URLs in bottom-to-top order; passing branch names can push branches and create PRs.
-- **Update.** Coordinate with writers before a cascading rebase. Use `gh stack rebase` for local realignment or `gh stack sync` for authorized remote updates. Keep parent and trunk merge commits out of child branches during synchronization. Resolve conflicts in the cascading rebase. After a lower PR lands, inspect GitHub's retargeting and sync the remaining branches. Recheck CI and review verdicts for changed heads.
+- **Update.** Coordinate with writers before a cascading rebase. Use `gh stack rebase` for local realignment or `gh stack sync` for authorized remote updates. Keep parent and trunk merge commits out of child branches during synchronization. Route cascading rebase conflicts and verification through the same integration rules. After a lower PR lands, inspect GitHub's retargeting and sync the remaining branches. Recheck CI and review verdicts for changed heads.
 - **Merge within the agreed range.** Verify every included layer meets its checks. A green build with pending review still awaits review. Merging through a middle or top PR includes every layer below it. Check the installed command's target semantics before acting: a noninteractive `gh stack merge` without a narrower target can merge the whole stack. Verify which PRs landed and continue the remaining authorized work.
 
 ### Resume ongoing work
